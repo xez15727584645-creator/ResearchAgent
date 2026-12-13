@@ -1,0 +1,9 @@
+model,seed,split,fde
+ridge,1,val,21
+ridge,1,test,25
+ridge,2,val,23
+ridge,2,test,27
+mlp,1,val,24
+mlp,1,test,23
+mlp,2,val,24
+mlp,2,test,25
