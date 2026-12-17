@@ -7,9 +7,14 @@ from pathlib import Path
 def audit(path):
     groups = {}
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
-            key = (row["model"], row["seed"])
-            split = row["split"]
+        reader = csv.DictReader(stream)
+        fields = ("model", "seed", "split", "fde")
+        for row in reader:
+            for field in fields:
+                if not (row.get(field) or "").strip():
+                    raise ValueError(f"Line {reader.line_num}: missing {field}")
+            key = (row["model"].strip(), row["seed"].strip())
+            split = row["split"].strip()
             score = float(row["fde"])
             if split not in ("val", "test") or not math.isfinite(score) or score < 0:
                 raise ValueError(row)
@@ -39,4 +44,7 @@ def audit(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("csv", type=Path)
-    audit(parser.parse_args().csv)
+    try:
+        audit(parser.parse_args().csv)
+    except (ValueError, OSError, csv.Error) as error:
+        parser.error(str(error))
